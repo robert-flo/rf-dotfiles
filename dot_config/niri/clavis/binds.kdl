@@ -31,6 +31,10 @@ binds {
         spawn "qs" "-c" "clavis" "ipc" "call" "lock" "open";
     };
 
+    Super+F1 repeat=false {
+        spawn "qs" "-c" "clavis" "ipc" "call" "visualizer" "panel";
+    };
+
     Super+F2 repeat=false {
         spawn "qs" "-c" "clavis" "ipc" "call" "keystone" "dashboard";
     };
