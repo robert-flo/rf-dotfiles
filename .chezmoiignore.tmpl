@@ -118,3 +118,8 @@ clavis-postinstall.sh
 .config/omarchy/**
 .local/state/omarchy/**
 {{ end }}
+
+# Statusline de Grok: todas las secciones, excepto guest y sandbox
+{{ if or (eq .chezmoi.username "guest") (eq .chezmoi.username "sandbox") }}
+.grok/statusline.sh
+{{ end }}

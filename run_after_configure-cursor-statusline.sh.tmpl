@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # run_after_configure-cursor-statusline.sh.tmpl
-# Corre en cada apply. Garantiza statusLine en cli-config.json de Cursor
-# (~/.cursor/cli-config.json y ~/.config/cursor/cli-config.json) sin pisar
-# el resto de las claves. Idempotente: si ya está configurado, no reescribe.
+# Corre en cada apply, en todos los usuarios. Quita el statusLine de
+# cursor-agent de cli-config.json (~/.cursor y ~/.config/cursor) cuando el
+# comando es el script que este repo instalaba. No crea archivos, no toca
+# otro statusLine y no reescribe si ya no está.
 # ==============================================================================
 set -euo pipefail
 
@@ -11,25 +12,9 @@ DOT_CURSOR_DIR="{{ .chezmoi.homeDir }}/.cursor"
 CURSOR_CONFIG_DIR="{{ .chezmoi.homeDir }}/.config/cursor"
 MAIN_FILE="$DOT_CURSOR_DIR/cli-config.json"
 ALT_FILE="$CURSOR_CONFIG_DIR/cli-config.json"
-STATUSLINE_SCRIPT="{{ .chezmoi.homeDir }}/.config/cursor/statusline.sh"
 
-echo "==> [chezmoi] Configurando Cursor statusline para {{ .chezmoi.username }}..."
+echo "==> [chezmoi] Retirando statusline de cursor-agent para {{ .chezmoi.username }}..."
 
-if ! command -v jq >/dev/null 2>&1; then
-  echo "==> [chezmoi] Error: jq no está disponible para actualizar $MAIN_FILE." >&2
-  exit 1
-fi
-
-mkdir -p "$DOT_CURSOR_DIR" "$CURSOR_CONFIG_DIR"
-
-# Cursor lee ~/.cursor/cli-config.json. Si falta (o es un symlink roto), se enlaza
-# al de ~/.config/cursor; si tampoco existe, se crea vacío.
-if [[ ! -e "$MAIN_FILE" ]]; then
-  [[ -e "$ALT_FILE" ]] || echo "{}" > "$ALT_FILE"
-  ln -s -f -r "$ALT_FILE" "$MAIN_FILE"
-fi
-
-# Rutas reales sin repetir (MAIN_FILE puede ser un symlink a ALT_FILE).
 targets=()
 for candidate in "$MAIN_FILE" "$ALT_FILE"; do
   [[ -e "$candidate" ]] || continue
@@ -41,7 +26,16 @@ for candidate in "$MAIN_FILE" "$ALT_FILE"; do
   [[ "$seen" -eq 1 ]] || targets+=("$real")
 done
 
-# Validar todos antes de modificar nada.
+if [[ "${#targets[@]}" -eq 0 ]]; then
+  echo "==> [chezmoi] No hay cli-config.json de Cursor; nada que retirar."
+  exit 0
+fi
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "==> [chezmoi] Error: jq no está disponible para actualizar cli-config.json." >&2
+  exit 1
+fi
+
 for file in "${targets[@]}"; do
   if ! jq -e 'type == "object"' "$file" >/dev/null 2>&1; then
     echo "==> [chezmoi] Error: $file no es un JSON válido (objeto). No se reescribe." >&2
@@ -53,20 +47,18 @@ tmp_file=""
 trap 'rm -f "${tmp_file:-}"' EXIT
 
 for file in "${targets[@]}"; do
-  if jq -e --arg cmd "$STATUSLINE_SCRIPT" '
-    .statusLine.type == "command"
-    and .statusLine.command == $cmd
+  if ! jq -e '
+    (.statusLine.command | type) == "string"
+    and (.statusLine.command | endswith("/.config/cursor/statusline.sh"))
   ' "$file" >/dev/null 2>&1; then
-    echo "==> [chezmoi] Cursor statusline ya configurado en $file."
+    echo "==> [chezmoi] cursor-agent no tiene el statusline de este repo en $file."
     continue
   fi
 
   tmp_file="$(mktemp "${file}.tmp.XXXXXX")"
-  jq --arg cmd "$STATUSLINE_SCRIPT" \
-    '.statusLine = {type: "command", command: $cmd}' \
-    "$file" >"$tmp_file"
+  jq 'del(.statusLine)' "$file" >"$tmp_file"
   chmod --reference="$file" "$tmp_file"
   mv "$tmp_file" "$file"
   tmp_file=""
-  echo "==> [chezmoi] Cursor statusline configurado en $file."
+  echo "==> [chezmoi] Statusline de cursor-agent retirado de $file."
 done
