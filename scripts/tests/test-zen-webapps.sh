@@ -14,6 +14,8 @@ check() { local d="$1"; shift; if "$@" > /dev/null 2>&1; then pass "$d"; else fa
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+# Aislar del XDG_CONFIG_HOME del host (si no, el script 60 toca el Zen real).
+unset XDG_CONFIG_HOME || true
 
 command -v chezmoi >/dev/null 2>&1 || { echo 'chezmoi no esta instalado'; exit 1; }
 
@@ -65,6 +67,73 @@ check "fuente del icono presente en el repo" [ -f "$REPO_ROOT/dot_local/share/ap
 
 CHEZMOI_PROFILE=clavis bash "$WORK/run_onchange_after_60-zen-containers.sh" >/dev/null
 check "segunda corrida sin duplicados" [ "$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["identities"]))' "$HOME/.zen/profile.default/containers.json")" = "8" ]
+
+# --- XDG ~/.config/zen + [Install*] (Zen 1.25b Version=2) ---
+export HOME="$WORK/home-xdg"
+unset RF_ZEN_HOME || true
+mkdir -p "$HOME/.config/zen/43dkstwa.Default (release)" "$HOME/.config/zen/j0flpprl.Default Profile" "$HOME/.zen/legacy.Default"
+cat >"$HOME/.config/zen/profiles.ini" <<'INI'
+[InstallDEADBEEF]
+Default=43dkstwa.Default (release)
+Locked=1
+
+[Profile0]
+Name=Default (release)
+IsRelative=1
+Path=43dkstwa.Default (release)
+
+[Profile1]
+Name=Default Profile
+IsRelative=1
+Path=j0flpprl.Default Profile
+Default=1
+
+[General]
+StartWithLastProfile=1
+Version=2
+INI
+printf '%s\n' '{"version":4,"lastUserContextId":0,"identities":[]}' > "$HOME/.config/zen/43dkstwa.Default (release)/containers.json"
+printf '%s\n' '{"version":4,"lastUserContextId":0,"identities":[]}' > "$HOME/.config/zen/j0flpprl.Default Profile/containers.json"
+
+out_xdg="$(CHEZMOI_PROFILE=clavis bash "$WORK/run_onchange_after_60-zen-containers.sh")"
+check "detecta ~/.config/zen por XDG" grep -q "$HOME/.config/zen/43dkstwa.Default (release)/containers.json" <<<"$out_xdg"
+check "[Install*] Locked=1 gana a Profile Default=1" [ "$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["identities"]))' "$HOME/.config/zen/43dkstwa.Default (release)/containers.json")" = "7" ]
+check "[Install*] no escribe en el perfil vacio" [ "$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["identities"]))' "$HOME/.config/zen/j0flpprl.Default Profile/containers.json")" = "0" ]
+
+# --- Override explicito RF_ZEN_HOME gana aunque exista ~/.config/zen ---
+export HOME="$WORK/home-override"
+mkdir -p "$HOME/.config/zen/xdg.Default" "$HOME/custom-zen/override.Default"
+cat >"$HOME/.config/zen/profiles.ini" <<'INI'
+[Profile0]
+Name=xdg
+IsRelative=1
+Path=xdg.Default
+Default=1
+INI
+cat >"$HOME/custom-zen/profiles.ini" <<'INI'
+[Profile0]
+Name=override
+IsRelative=1
+Path=override.Default
+Default=1
+INI
+printf '%s\n' '{"version":4,"lastUserContextId":0,"identities":[]}' > "$HOME/custom-zen/override.Default/containers.json"
+printf '%s\n' '{"version":4,"lastUserContextId":0,"identities":[]}' > "$HOME/.config/zen/xdg.Default/containers.json"
+
+export RF_ZEN_HOME="$HOME/custom-zen"
+out_override="$(CHEZMOI_PROFILE=clavis bash "$WORK/run_onchange_after_60-zen-containers.sh")"
+check "RF_ZEN_HOME override gana a ~/.config/zen" grep -q "$HOME/custom-zen/override.Default/containers.json" <<<"$out_override"
+check "override no toca ~/.config/zen" [ "$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["identities"]))' "$HOME/.config/zen/xdg.Default/containers.json")" = "0" ]
+unset RF_ZEN_HOME
+
+# --- XDG_CONFIG_HOME custom + XDG gana solo con *.Default* (sin profiles.ini) ---
+export HOME="$WORK/home-xdg-custom"
+export XDG_CONFIG_HOME="$WORK/xdg-custom-config"
+mkdir -p "$XDG_CONFIG_HOME/zen/solo.Default (release)" "$HOME/.zen/legacy.Default"
+printf '%s\n' '{"version":4,"lastUserContextId":0,"identities":[]}' > "$XDG_CONFIG_HOME/zen/solo.Default (release)/containers.json"
+out_custom="$(CHEZMOI_PROFILE=clavis bash "$WORK/run_onchange_after_60-zen-containers.sh")"
+check "respeta XDG_CONFIG_HOME custom sin profiles.ini" grep -q "$XDG_CONFIG_HOME/zen/solo.Default (release)/containers.json" <<<"$out_custom"
+unset XDG_CONFIG_HOME
 
 printf '\n%d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
 [ "$FAIL_COUNT" -eq 0 ]
