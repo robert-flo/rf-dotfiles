@@ -1,0 +1,68 @@
+{
+  "zen_binary": "zen-browser",
+  "webapps": [
+    {
+      "id": "whatsapp-theprimeagen",
+      "service": "WhatsApp",
+      "container": "WhatsApp ThePrimeagen",
+      "url": "https://web.whatsapp.com/",
+      "icon": "whatsapp.png",
+      "container_icon": "fingerprint",
+      "container_color": "blue"
+    },
+    {
+      "id": "whatsapp-25asab015",
+      "service": "WhatsApp",
+      "container": "WhatsApp 25asab015",
+      "url": "https://web.whatsapp.com/",
+      "icon": "whatsapp.png",
+      "container_icon": "fingerprint",
+      "container_color": "turquoise"
+    },
+    {
+      "id": "whatsapp-robert503tweet",
+      "service": "WhatsApp",
+      "container": "WhatsApp Robert503Tweet",
+      "url": "https://web.whatsapp.com/",
+      "icon": "whatsapp.png",
+      "container_icon": "fingerprint",
+      "container_color": "green"
+    },
+    {
+      "id": "whatsapp-robertoflores1980",
+      "service": "WhatsApp",
+      "container": "WhatsApp robertoflores1980",
+      "url": "https://web.whatsapp.com/",
+      "icon": "whatsapp.png",
+      "container_icon": "fingerprint",
+      "container_color": "yellow"
+    },
+    {
+      "id": "whatsapp-tanjiro-aov",
+      "service": "WhatsApp",
+      "container": "WhatsApp tanjiro_aov",
+      "url": "https://web.whatsapp.com/",
+      "icon": "whatsapp.png",
+      "container_icon": "fingerprint",
+      "container_color": "orange"
+    },
+    {
+      "id": "x-personal",
+      "service": "X",
+      "container": "X Personal",
+      "url": "https://x.com/",
+      "icon": "x.png",
+      "container_icon": "fingerprint",
+      "container_color": "purple"
+    },
+    {
+      "id": "x-empresa",
+      "service": "X",
+      "container": "X Empresa",
+      "url": "https://x.com/",
+      "icon": "x.png",
+      "container_icon": "briefcase",
+      "container_color": "red"
+    }
+  ]
+}
