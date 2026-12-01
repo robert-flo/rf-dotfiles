@@ -7,7 +7,26 @@
 # ==============================================================================
 set -euo pipefail
 
-RF_ZEN_HOME="${RF_ZEN_HOME:-$HOME/.zen}"
+# RF_ZEN_HOME: override explicito gana; si no, XDG (~/.config/zen) si hay perfil vivo; si no, legacy ~/.zen.
+if [[ -z "${RF_ZEN_HOME+x}" ]]; then
+  xdg_zen="${XDG_CONFIG_HOME:-$HOME/.config}/zen"
+  if [[ -f "$xdg_zen/profiles.ini" ]]; then
+    RF_ZEN_HOME="$xdg_zen"
+  else
+    xdg_default=""
+    for d in "$xdg_zen"/*/; do
+      [[ -d "$d" ]] || continue
+      case "$(basename "$d")" in
+        *.Default*) xdg_default=1; break ;;
+      esac
+    done
+    if [[ -n "$xdg_default" ]]; then
+      RF_ZEN_HOME="$xdg_zen"
+    else
+      RF_ZEN_HOME="$HOME/.zen"
+    fi
+  fi
+fi
 
 # Feature exclusiva del perfil clavis (misma deteccion que .chezmoiignore.tmpl).
 perfil="${CHEZMOI_PROFILE:-}"
@@ -31,27 +50,68 @@ cat > "$tmp/webapps.json" <<'ENDJSON'
 ENDJSON
 
 profile=""
-# 1. La fuente de verdad del perfil es profiles.ini (asi lo provisiona rf-dotfiles).
+# 1. La fuente de verdad del perfil es profiles.ini (asi lo provisiona rf-dotfiles / Zen 1.25b).
 if [[ -f "$RF_ZEN_HOME/profiles.ini" ]]; then
-  ruta="$(python3 - "$RF_ZEN_HOME/profiles.ini" <<'PYINI'
+  ruta="$(python3 - "$RF_ZEN_HOME/profiles.ini" "$RF_ZEN_HOME" <<'PYINI'
 import configparser
 import sys
+from pathlib import Path
 
 ini = configparser.ConfigParser()
 ini.read(sys.argv[1])
+zen_home = Path(sys.argv[2])
+
+def abs_path(ruta: str, is_relative: bool) -> Path:
+    p = Path(ruta)
+    if not is_relative or p.is_absolute():
+        return p
+    return zen_home / ruta
+
+# profiles.ini Version=2: [Install*] Default= apunta al perfil realmente activo.
+installs = []
+for seccion in ini.sections():
+    if not seccion.lower().startswith("install"):
+        continue
+    default = ini[seccion].get("Default", "").strip()
+    if not default:
+        continue
+    locked = ini[seccion].getint("Locked", fallback=0)
+    # IsRelative: si hay un [Profile*] con el mismo Path, respetarlo; si no, relativo.
+    is_relative = True
+    for pseccion in ini.sections():
+        if not pseccion.lower().startswith("profile"):
+            continue
+        if ini[pseccion].get("Path", "") == default:
+            is_relative = ini[pseccion].getint("IsRelative", fallback=1) == 1
+            break
+    installs.append((locked, default, is_relative))
+
+if installs:
+    installs.sort(key=lambda t: t[0], reverse=True)  # Locked=1 primero
+    existentes = [(locked, ruta, rel) for locked, ruta, rel in installs if abs_path(ruta, rel).exists()]
+    elegidos = existentes if existentes else installs
+    _, ruta, is_relative = elegidos[0]
+    print(str(abs_path(ruta, is_relative)))
+    raise SystemExit(0)
+
+# Sin [Install*]: criterio legado Default=1 en [Profile*], luego primer [Profile*].
 candidatos = []
 for seccion in ini.sections():
     if not seccion.lower().startswith("profile"):
         continue
     ruta = ini[seccion].get("Path", "")
-    if ruta:
-        candidatos.append((ini[seccion].getint("Default", fallback=0), ruta))
-candidatos.sort(reverse=True)
-print(candidatos[0][1] if candidatos else "")
+    if not ruta:
+        continue
+    is_relative = ini[seccion].getint("IsRelative", fallback=1) == 1
+    candidatos.append((ini[seccion].getint("Default", fallback=0), ruta, is_relative))
+candidatos.sort(key=lambda t: t[0], reverse=True)
+if candidatos:
+    _, ruta, is_relative = candidatos[0]
+    print(str(abs_path(ruta, is_relative)))
 PYINI
 )"
   if [[ -n "$ruta" ]]; then
-    profile="$RF_ZEN_HOME/$ruta"
+    profile="$ruta"
   fi
 fi
 # 2. Respaldo: el primer perfil *.Default* que Zen cree por su cuenta.
