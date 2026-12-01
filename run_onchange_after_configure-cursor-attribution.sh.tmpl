@@ -23,7 +23,7 @@ fi
 mkdir -p "$DOT_CURSOR_DIR" "$CURSOR_CONFIG_DIR"
 
 # Cursor lee ~/.cursor/cli-config.json. Si falta (o es un symlink roto), se enlaza
-# al de ~/.config/cursor, igual que el script de statusline; si tampoco existe, se crea.
+# al de ~/.config/cursor; si tampoco existe, se crea.
 if [[ ! -e "$MAIN_FILE" ]]; then
   [[ -e "$ALT_FILE" ]] || echo "{}" > "$ALT_FILE"
   ln -s -f -r "$ALT_FILE" "$MAIN_FILE"
