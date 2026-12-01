@@ -136,9 +136,7 @@ if [[ -f $agy_cli_log ]]; then
   read -r err_429 esc_heavy < <(
     awk '
       {
-        if ($0 ~ /sir_flash_lite/ && ($0 ~ /429/ || $0 ~ /RESOURCE_EXHAUSTED/)) {
-          err++
-        } else if ($0 ~ /RESOURCE_EXHAUSTED/ || $0 ~ /code 429/ || $0 ~ /HTTP 429/) {
+        if ($0 ~ /RESOURCE_EXHAUSTED/ || $0 ~ /code 429/ || $0 ~ /HTTP 429/ || $0 ~ /status[= ]429/) {
           err++
         }
         if ($0 ~ /Monitor severe_internal_risks_agy FINISHED/) {

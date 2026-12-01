@@ -72,5 +72,15 @@ check "429: pinta rojo la línea de seguridad" bash -c '
   grep -Fq $'\''\033[31m🛡 ALERTA #1886:'\'' <<<"$out"
 ' _ "$payload" "$WORK/quota.log" "$SCRIPT"
 
+# --- 429 en timestamp/duración sin error real → NO ALERTA #1886 ---
+cat >"$WORK/false-429.log" <<'EOF'
+I1201 08:41:40.242958    6670 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1201 08:41:41.100000    6670 runner.go:520] request done duration=845.881429ms
+I1201 08:41:41.429001    6670 runner.go:530] Monitor sir_flash_lite heartbeat
+EOF
+plain="$(run_plain "$WORK/false-429.log")"
+check "429 falso (timestamp/duración): no ALERTA #1886" bash -c '! grep -Fq "ALERTA #1886" <<<"$1"' _ "$plain"
+check "429 falso (timestamp/duración): verde OK" grep -Fq '🛡 Seguridad agy: OK (0 escalaciones, sin 429)' <<<"$plain"
+
 printf '\n%d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
 [ "$FAIL_COUNT" -eq 0 ]
