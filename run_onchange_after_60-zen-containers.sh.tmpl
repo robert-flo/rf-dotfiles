@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# run_onchange_after_60-zen-containers.sh.tmpl
+# Contenedores de Zen derivados de .chezmoidata/webapps.json (fuente unica de verdad).
+# Fusion no destructiva: agrega contenedores faltantes por etiqueta, nunca borra.
+# webapps hash: {{ include ".chezmoidata/webapps.json" | sha256sum }}
+# ==============================================================================
+set -euo pipefail
+
+RF_ZEN_HOME="${RF_ZEN_HOME:-$HOME/.zen}"
+
+# Feature exclusiva del perfil clavis (misma deteccion que .chezmoiignore.tmpl).
+perfil="${CHEZMOI_PROFILE:-}"
+if [[ -z "$perfil" ]]; then
+  case "$(id -un 2>/dev/null || true)" in
+    niri-upstream) perfil="clavis-upstream" ;;
+    niri|niri-classic|niri-test|sura) perfil="clavis" ;;
+    nyxuri|nyxuri-test|nyxuri-legacy) perfil="nyxuri" ;;
+    *) perfil="omarchy" ;;
+  esac
+fi
+if [[ "$perfil" != "clavis" ]]; then
+  echo "==> [zen] Perfil ${perfil}: las webapps en Zen por contenedores son solo de clavis; omitiendo."
+  exit 0
+fi
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cat > "$tmp/webapps.json" <<'ENDJSON'
+{{ .webapps | toPrettyJson }}
+ENDJSON
+
+profile=""
+# 1. La fuente de verdad del perfil es profiles.ini (asi lo provisiona rf-dotfiles).
+if [[ -f "$RF_ZEN_HOME/profiles.ini" ]]; then
+  ruta="$(python3 - "$RF_ZEN_HOME/profiles.ini" <<'PYINI'
+import configparser
+import sys
+
+ini = configparser.ConfigParser()
+ini.read(sys.argv[1])
+candidatos = []
+for seccion in ini.sections():
+    if not seccion.lower().startswith("profile"):
+        continue
+    ruta = ini[seccion].get("Path", "")
+    if ruta:
+        candidatos.append((ini[seccion].getint("Default", fallback=0), ruta))
+candidatos.sort(reverse=True)
+print(candidatos[0][1] if candidatos else "")
+PYINI
+)"
+  if [[ -n "$ruta" ]]; then
+    profile="$RF_ZEN_HOME/$ruta"
+  fi
+fi
+# 2. Respaldo: el primer perfil *.Default* que Zen cree por su cuenta.
+if [[ -z "$profile" ]]; then
+  for d in "$RF_ZEN_HOME"/*/; do
+    base="$(basename "$d")"
+    case "$base" in
+      *.Default*) profile="${d%/}"; break ;;
+    esac
+  done
+fi
+if [[ -z "$profile" ]]; then
+  echo "==> [zen] Sin perfil de Zen en $RF_ZEN_HOME; los contenedores se crearan cuando exista el perfil."
+  exit 0
+fi
+
+python3 - "$profile/containers.json" "$tmp/webapps.json" <<'PY'
+import json
+import pathlib
+import sys
+
+cpath = pathlib.Path(sys.argv[1])
+webapps = json.loads(pathlib.Path(sys.argv[2]).read_text())
+want = [(w["container"], w["container_color"], w["container_icon"]) for w in webapps]
+
+if cpath.exists():
+    data = json.loads(cpath.read_text())
+else:
+    data = {"version": 4, "lastUserContextId": 0, "identities": []}
+
+identities = data.setdefault("identities", [])
+have = {i.get("publicLabel") for i in identities}
+nxt = int(data.get("lastUserContextId", 0))
+agregados = 0
+for label, color, icon in want:
+    if label in have:
+        continue
+    nxt += 1
+    identities.append({
+        "userContextId": nxt,
+        "publicLabel": label,
+        "icon": icon,
+        "color": color,
+        "accessKey": None,
+    })
+    agregados += 1
+data["lastUserContextId"] = max(nxt, int(data.get("lastUserContextId", 0)))
+data["version"] = 4
+
+out = cpath.with_name("containers.json.tmp")
+out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+out.replace(cpath)
+print(f"==> [zen] Contenedores sincronizados en {cpath}: {agregados} nuevos, {len(identities)} en total.")
+PY
