@@ -126,5 +126,14 @@ check "RF_ZEN_HOME override gana a ~/.config/zen" grep -q "$HOME/custom-zen/over
 check "override no toca ~/.config/zen" [ "$(python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["identities"]))' "$HOME/.config/zen/xdg.Default/containers.json")" = "0" ]
 unset RF_ZEN_HOME
 
+# --- XDG_CONFIG_HOME custom + XDG gana solo con *.Default* (sin profiles.ini) ---
+export HOME="$WORK/home-xdg-custom"
+export XDG_CONFIG_HOME="$WORK/xdg-custom-config"
+mkdir -p "$XDG_CONFIG_HOME/zen/solo.Default (release)" "$HOME/.zen/legacy.Default"
+printf '%s\n' '{"version":4,"lastUserContextId":0,"identities":[]}' > "$XDG_CONFIG_HOME/zen/solo.Default (release)/containers.json"
+out_custom="$(CHEZMOI_PROFILE=clavis bash "$WORK/run_onchange_after_60-zen-containers.sh")"
+check "respeta XDG_CONFIG_HOME custom sin profiles.ini" grep -q "$XDG_CONFIG_HOME/zen/solo.Default (release)/containers.json" <<<"$out_custom"
+unset XDG_CONFIG_HOME
+
 printf '\n%d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
 [ "$FAIL_COUNT" -eq 0 ]
