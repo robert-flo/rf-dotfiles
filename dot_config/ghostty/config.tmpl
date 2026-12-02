@@ -10,11 +10,20 @@ env = BAT_THEME=ansi
 env = GLAMOUR_STYLE=dark
 
 # Font
-# Los 4 TTF en ~/.fonts (versionados en dot_fonts), uno por estilo activo:
-#   Operator-caska Regular.ttf      -> font-family
-#   Operator-caska Italic.ttf       -> font-family-italic
-#   Operator-caskabold Regular.ttf  -> font-family-bold
-#   Operator-caskabold Italic.ttf   -> font-family-bold-italic
+# Activa por defecto: OpenMono Nerd (https://github.com/anomalyco/openmono).
+# Los 4 TTF en ~/.fonts (versionados en dot_fonts):
+#   OpenMonoNerd-Regular.ttf      -> font-family
+#   OpenMonoNerd-Bold.ttf         -> font-family-bold
+#   OpenMonoNerd-Italic.ttf       -> font-family-italic
+#   OpenMonoNerd-BoldItalic.ttf   -> font-family-bold-italic
+# Familia monospace con iconos Nerd Fonts: todo carácter (incluidos iconos y
+# flechas) ocupa una celda, y las ligaduras vienen activas por defecto.
+font-family = OpenMono Nerd
+font-feature = cv01
+font-feature = cv04
+# No ligatures:
+# font-feature = -calt
+
 # Otras familias (descomenta una y comenta la activa para probar):
 # font-family = "Maple Mono NF"
 # font-family = "CaskaydiaCove Nerd Font Mono"
@@ -23,11 +32,12 @@ env = GLAMOUR_STYLE=dark
 # font-family = "JetBrainsMono Nerd Font"
 # font-family = "FiraCode Nerd Font"
 
-# Activa A: Caska para regular/italic, Caskabold para bold/bold-italic
-font-family = "Operator-caska"
-font-family-bold = "Operator-caskabold"
-font-family-italic = "Operator-caska"
-font-family-bold-italic = "Operator-caskabold"
+# Anterior por defecto: Operator (Caska para regular/italic, Caskabold para
+# bold/bold-italic), 4 TTF en ~/.fonts (versionados en dot_fonts).
+# font-family = "Operator-caska"
+# font-family-bold = "Operator-caskabold"
+# font-family-italic = "Operator-caska"
+# font-family-bold-italic = "Operator-caskabold"
 
 # Pruebas manuales: descomenta una variante, comenta las 4 activas y recarga Ghostty
 # B: todo Caska (negrita sintética)
