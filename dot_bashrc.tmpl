@@ -1,26 +1,13 @@
 # t3code: sin telemetría en cualquier bash, también no interactivo.
 export T3CODE_TELEMETRY_ENABLED=false
 export T3CODE_OTEL_SDK_DISABLED=true
-
-{{- if eq .chezmoi.username "niri-upstream" }}
-# --- ANDROID & JAVA ENVIRONMENT ---
-export ANDROID_HOME="/opt/android-sdk"
-export ANDROID_USER_HOME="$HOME/.android"
-export ANDROID_PROJECTS_DIR="/z/android-projects"
-export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$HOME/.local/bin"
-# --- FIN ANDROID & JAVA ENVIRONMENT ---
-
-[[ $- != *i* ]] && return
-
-PS1='[\u@\h \W]\$ '
-alias ls='ls --color=auto'
-alias grep='grep --color=auto'
-{{- else }}
+{{- if ne .chezmoi.username "niri-upstream" }}
 # Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
 [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 
 # Cursor API key (kept out of the repo; see .gitignore)
 [[ -r ~/.config/cursor/api-key ]] && export CURSOR_API_KEY="$(<~/.config/cursor/api-key)"
+{{- end }}
 
 # If not running interactively, don't do anything else (leave this above the rc source)
 # --- ANDROID & JAVA ENVIRONMENT ---
@@ -31,12 +18,14 @@ export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_
 # --- FIN ANDROID & JAVA ENVIRONMENT ---
 
 [[ $- != *i* ]] && return
-{{- if or (eq .chezmoi.username "niri") (eq .chezmoi.username "niri-classic") (eq .chezmoi.username "niri-test") }}
+{{- if or (hasPrefix "niri" .chezmoi.username) (hasPrefix "nyxuri" .chezmoi.username) }}
+{{- if ne .chezmoi.username "niri-upstream" }}
 
 # Load Omarchy environment before switching to fish so fish inherits it
 # without paying for bash's interactive rc hooks.
 : "${OMARCHY_PATH:=/usr/share/omarchy}"
 [[ -r "$OMARCHY_PATH/default/bash/envs" ]] && source "$OMARCHY_PATH/default/bash/envs"
+{{- end }}
 
 # Launch fish for interactive TTY sessions (Arch Wiki safe-exec pattern),
 # keeping /bin/bash as login shell and allowing NO_FISH=1 or bash-from-fish escapes.
@@ -48,6 +37,12 @@ if [[ -t 0 && -t 1 && -z ${NO_FISH:-} && -z ${BASH_EXECUTION_STRING:-} ]] \
   exec fish $LOGIN_OPTION
 fi
 {{- end }}
+{{- if eq .chezmoi.username "niri-upstream" }}
+
+PS1='[\u@\h \W]\$ '
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+{{- else }}
 
 # All the default Omarchy aliases and functions
 # (don't mess with these directly, just overwrite them here!)
