@@ -1,4 +1,4 @@
-{{- if or (eq .chezmoi.username "niri") (eq .chezmoi.username "niri-classic") (eq .chezmoi.username "niri-test") (eq .chezmoi.username "niri-upstream") -}}
+{{- if or (hasPrefix "niri" .chezmoi.username) (hasPrefix "nyxuri" .chezmoi.username) -}}
 
 ## name:     Catppuccin Mocha 🌿
 ## author:   Pocco81 (https://github.com/Pocco81)
