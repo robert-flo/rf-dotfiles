@@ -1,6 +1,8 @@
 {{- $profile := env "CHEZMOI_PROFILE" }}
 {{- if not $profile }}
-{{-   if or (eq .chezmoi.username "niri") (eq .chezmoi.username "niri-classic") (eq .chezmoi.username "niri-test") (eq .chezmoi.username "sura") }}
+{{-   if eq .chezmoi.username "niri-upstream" }}
+{{-     $profile = "clavis-upstream" }}
+{{-   else if hasPrefix "niri" .chezmoi.username }}
 {{-     $profile = "clavis" }}
 {{-   end }}
 {{- end }}

@@ -2,7 +2,7 @@
 {{- if not $profile -}}
 {{-   if eq .chezmoi.username "niri-upstream" -}}
 {{-     $profile = "clavis-upstream" -}}
-{{-   else if or (eq .chezmoi.username "niri") (eq .chezmoi.username "niri-classic") (eq .chezmoi.username "niri-test") (eq .chezmoi.username "sura") -}}
+{{-   else if hasPrefix "niri" .chezmoi.username -}}
 {{-     $profile = "clavis" -}}
 {{-   else if or (eq .chezmoi.username "nyxuri") (eq .chezmoi.username "nyxuri-test") (eq .chezmoi.username "nyxuri-legacy") -}}
 {{-     $profile = "nyxuri" -}}

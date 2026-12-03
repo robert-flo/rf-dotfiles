@@ -33,7 +33,7 @@ perfil="${CHEZMOI_PROFILE:-}"
 if [[ -z "$perfil" ]]; then
   case "$(id -un 2>/dev/null || true)" in
     niri-upstream) perfil="clavis-upstream" ;;
-    niri|niri-classic|niri-test|sura) perfil="clavis" ;;
+    niri*) perfil="clavis" ;;
     nyxuri|nyxuri-test|nyxuri-legacy) perfil="nyxuri" ;;
     *) perfil="omarchy" ;;
   esac
