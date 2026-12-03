@@ -66,50 +66,131 @@ clavis-postinstall.sh
 .config/systemd/**
 {{ end }}
 
-# When in clavis-upstream (pure upstream), exclude personal workstation customization
+# Clavis upstream usable: el instalador de Clavis vive en /etc/xdg y no escribe
+# en $HOME. Dejamos solo la sesión Clavis/Niri y el entorno mínimo; apps, temas
+# personales, herramientas y scripts de sistema se ignoran.
 {{ if eq $profile "clavis-upstream" }}
-Documents/**
-dot_Work/**
-symlink_Cloud
-symlink__boveda
-symlink_Idalia
-symlink_Uploads-Gracie
-symlink_Vaughan
-.config/fastfetch/logo/**
-.config/obsidian/**
-.config/thunderbird/**
-.config/rclone/**
-.config/spicetify/**
-.config/spotify-flags.conf
-.config/environment.d/40-xdg-menu.conf
-.config/dolphinrc
+# Nada fuera de ~/.config
+.agents/**
+.Android/**
+.face
+.fonts/**
+.grok/**
+.icons/**
+.local/**
+.Work/**
 .zen/**
-.local/share/applications/icons/**
 .zshenv
 .zshrc
-.config/zsh/**
-.config/starship/**
+Documents/**
+_boveda
+Cloud
+Idalia
+Uploads-Gracie
+Vaughan
+00-linuxmobile-repo.sh
+01-install-packages.sh
+01-upgrade-ravn-webapps.sh
+02-install-system-tools.sh
+02-splayer-desktop.sh
+03-rebuild-ksycoca.sh
+04-install-omarchy-personal-updater.sh
+60-zen-containers.sh
+61-zen-webapp-shortcuts.sh
 clavis-postinstall.sh
-.local/bin/**
-.local/share/chrome-h264/**
+configure-agy-statusline.sh
+configure-cursor-attribution.sh
+configure-cursor-statusline.sh
+configure-grok-statusline.sh
+enable-rf-stack-update.sh
+enable-tailscaled.sh
+install-brief-table.sh
+install-helix-tools.sh
+install-herdr-skill.sh
+install-hunk.sh
+install-opencode.sh
+install-spicetify.sh
+mask-notification-daemons.sh
+monocode-opencode.sh
+t3code-telemetry.sh
+
+# ~/.config: solo niri, clavis, systemd, environment.d y xdg-desktop-portal
+.config/agy/**
+.config/alacritty/**
+.config/atuin/**
+.config/bash/**
+.config/bat/**
+.config/bottom/**
+.config/btop/**
+.config/cava/**
+.config/elio/**
+.config/fastfetch/**
+.config/fcitx5/**
+.config/fish/**
+.config/foot/**
+.config/fum/**
+.config/ghostty/**
+.config/gtk-3.0/**
+.config/gtk-4.0/**
+.config/helix/**
+.config/herdr/**
+.config/hunk/**
+.config/hypr/**
+.config/imv/**
+.config/kitty/**
+.config/lazygit/**
+.config/lsd/**
+.config/mako/**
+.config/mpv/**
+.config/neovide/**
+.config/noctalia/**
+.config/obsidian/**
+.config/omarchy/**
+.config/pipewire/**
+.config/qBittorrent/**
+.config/rclone/**
+.config/satty/**
+.config/spicetify/**
+.config/starship/**
+.config/thunderbird/**
+.config/tmux/**
+.config/waybar/**
+.config/yazi/**
+.config/zed/**
+.config/zsh/**
+.config/brave-origin-flags.conf
+.config/chrome-beta-flags.conf
+.config/chrome-flags.conf
+.config/chromium-flags.conf
+.config/dolphinrc
+.config/microsoft-edge-stable-flags.conf
+.config/mimeapps.list
+.config/niri-xdg-terminals.list
+.config/spotify-flags.conf
+
+# Niri: solo los archivos upstream; fuera el rice personal
 .config/niri/clavis/**
 .config/niri/liquidbird.kdl
 .config/niri/obsidian-violet.kdl
 .config/niri/terminals-blur.kdl
 .config/niri/statindet-*.kdl
-.config/gtk-3.0/**
-.config/gtk-4.0/**
-.config/waybar/**
-.config/mako/**
-.config/fuzzel/**
-.config/bash/**
-.config/fish/**
-.config/alacritty/**
-.config/tmux/**
-.config/mimeapps.list
-.config/hypr/**
-.config/omarchy/**
-.local/state/omarchy/**
+
+# systemd: solo arrancar Clavis; fuera updaters, máscaras y servicios de apps
+.config/systemd/user/brief.service
+.config/systemd/user/brief.timer
+.config/systemd/user/dunst.service
+.config/systemd/user/herdr.service
+.config/systemd/user/mako.service
+.config/systemd/user/swaync.service
+.config/systemd/user/rf-stack-update.service
+.config/systemd/user/rf-stack-update.timer
+.config/systemd/user/niri.service.wants/herdr.service
+.config/systemd/user/timers.target.wants/**
+
+# environment.d: solo entorno de sesión; fuera t3code, mpvpaper y xdg-menu
+.config/environment.d/40-xdg-menu.conf
+.config/environment.d/clavis-mpvpaper.conf
+.config/environment.d/t3code.conf
 {{ end }}
 
 # Perfil Nyxuri: su CLI (/z/nyxuri) es dueño de estas apps. No escribir encima
