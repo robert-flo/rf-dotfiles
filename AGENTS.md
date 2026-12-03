@@ -155,6 +155,17 @@ Al modificar `.chezmoidata/packages.json`, Chezmoi detecta el cambio de hash en 
 
 ---
 
+## 🖥️ Display Manager (SDDM canónico, greetd enmascarado)
+
+- **Política:** SDDM es el único display manager activo de la estación. `greetd` (y con él Noctalia Greeter, el plugin `greeter` de nyxuri) permanece instalado pero **enmascarado**: un `systemctl enable greetd` falla en vez de arrebatarle el arranque a SDDM.
+- **Hook:** `run_onchange_after_70-display-manager-sddm.sh.tmpl` converge el sistema en cada apply (idempotente): enmascara `greetd`, deshabilita competidores habilitados (`gdm`, `lightdm`, `ly`) y fuerza `sddm` como `display-manager.service`. Sin sudo avisa y sale; con `RF_APPLY_FULL=1` falla para no dar un apply "exitoso" falso.
+- **Doctor:** `make doctor` reporta `sddm` habilitado y `greetd` enmascarado; marca error si hay deriva.
+- **Paquete:** `sddm` se declara en `.chezmoidata/packages.json` (official) para que nunca falte.
+- **Cambio intencional a greetd:** `sudo systemctl unmask greetd && sudo systemctl enable --force greetd && sudo systemctl disable sddm`, y volver a enmascararlo al terminar. La nota `01.4` del vault de workstation documenta el procedimiento.
+- **Prueba:** `scripts/tests/test-display-manager-sddm.sh` (fake `systemctl`/`pacman`/`sudo`: convergencia, idempotencia, sin sddm, sin sudo y fallo en apply completo sin sudo).
+
+---
+
 ## 🔄 Protocolo de Modificación y Despliegue Seguro
 
 1. **Área de Trabajo y Ubicaciones:**

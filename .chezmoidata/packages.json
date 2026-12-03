@@ -167,6 +167,7 @@
       "rust",
       "sassc",
       "satty",
+      "sddm",
       "shellcheck",
       "shfmt",
       "slurp",
