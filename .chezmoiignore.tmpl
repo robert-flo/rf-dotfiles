@@ -112,6 +112,17 @@ clavis-postinstall.sh
 .local/state/omarchy/**
 {{ end }}
 
+# Perfil Nyxuri: su CLI (/z/nyxuri) es dueño de estas apps. No escribir encima
+# de su experiencia por defecto (kitty, zed, fastfetch, portales, fish, orbit).
+{{ if eq $profile "nyxuri" }}
+.config/kitty/**
+.config/zed/**
+.config/fastfetch/**
+.config/xdg-desktop-portal/**
+.config/noctalia/**
+.config/fish/**
+{{ end }}
+
 # Exclude Omarchy / Hyprland when not in omarchy profile
 {{ if ne $profile "omarchy" }}
 .config/hypr/**
