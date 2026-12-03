@@ -126,10 +126,16 @@ ensure_pkg() {
 }
 
 refresh_pacman() {
-  if "${sudo_cmd[@]}" pacman -Sy --noconfirm; then
-    return 0
-  fi
-  note_fail "pacman -Sy" "no se pudo refrescar la base"
+  local intento
+  # Varios usuarios corren este timer a la misma hora: pacman toma un lock
+  # global de la base. Reintentar con espera en vez de fallar a la primera.
+  for intento in 1 2 3 4 5; do
+    if "${sudo_cmd[@]}" pacman -Sy --noconfirm; then
+      return 0
+    fi
+    sleep $((intento * 5 + RANDOM % 5))
+  done
+  note_fail "pacman -Sy" "no se pudo refrescar la base (lock ocupado)"
   return 1
 }
 
