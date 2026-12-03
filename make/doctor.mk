@@ -46,6 +46,22 @@ endif
 				printf "$(YELLOW)  ⚠ symlink target missing on host:$(NC) $$sym -> $$TARGET\n"; \
 			fi; \
 		done < <(find "$(CURDIR)" -maxdepth 4 -name 'symlink_*' | sort); \
+		if command -v systemctl > /dev/null 2>&1; then \
+			DM_SDDM=$$(systemctl is-enabled sddm 2>/dev/null || true); \
+			DM_GREETD=$$(systemctl is-enabled greetd 2>/dev/null || true); \
+			if [ "$$DM_SDDM" = "enabled" ]; then \
+				printf "$(GREEN)  ✓ display manager:$(NC) sddm habilitado\n"; \
+			else \
+				printf "$(YELLOW)  ⚠ display manager:$(NC) sddm no habilitado ($$DM_SDDM)\n"; \
+				if [ -n "$$DM_SDDM" ]; then ERRORS=1; fi; \
+			fi; \
+			if [ "$$DM_GREETD" = "masked" ]; then \
+				printf "$(GREEN)  ✓ display manager:$(NC) greetd enmascarado\n"; \
+			else \
+				printf "$(RED)  ✗ display manager:$(NC) greetd NO enmascarado ($$DM_GREETD)\n"; \
+				ERRORS=1; \
+			fi; \
+		fi; \
 		if [ "$$ERRORS" -ne 0 ]; then \
 			exit 1; \
 		fi; \
