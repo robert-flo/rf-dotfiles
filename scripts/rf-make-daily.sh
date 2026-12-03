@@ -90,9 +90,9 @@ rf_profile() {
     return
   fi
   case "$(id -un)" in
-    niri|niri-classic|niri-test|sura) printf '%s\n' clavis ;;
-    nyxuri|nyxuri-test|nyxuri-legacy) printf '%s\n' nyxuri ;;
     niri-upstream) printf '%s\n' clavis-upstream ;;
+    niri*) printf '%s\n' clavis ;;
+    nyxuri|nyxuri-test|nyxuri-legacy) printf '%s\n' nyxuri ;;
     *) printf '%s\n' omarchy ;;
   esac
 }
