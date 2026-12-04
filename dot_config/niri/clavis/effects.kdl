@@ -1,2 +1,32 @@
-// Clavis Window Effects: Opaque (Default)
-// Windows preserve native 100% opacity with zero background blur overhead.
+// Clavis Window Effects: estilo Nyxuri (blur global).
+// Activo: 0.90 enfocada / 0.85 sin foco, saturation 2.
+//
+// Alternativas para revisitar si no te adaptás:
+//   - Alta legibilidad (checkpoint): opacity 0.98 / 0.92, saturation 1.8,
+//     media players a 1.0. Perfil completo en effects_high_opacity.kdl.
+//   - Intermedia: opacity 0.95 / 0.88, saturation 1.8.
+window-rule {
+    opacity 0.9
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+window-rule {
+    match is-focused=false
+    opacity 0.85
+}
+
+// Media players a opacidad completa (variante de alta legibilidad):
+// window-rule {
+//     match app-id=r"(?i)(mpv|splayer)"
+//     opacity 1.0
+// }
+
+blur {
+    passes 3
+    offset 2.3
+    noise 0.001
+    saturation 2
+}
