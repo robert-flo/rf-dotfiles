@@ -48,6 +48,34 @@ alias grep='grep --color=auto'
 # (don't mess with these directly, just overwrite them here!)
 source "$OMARCHY_PATH/default/bash/rc"
 
+# ===== Base alexsh (quickshell-dots) =====
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+export PATH="$HOME/.local/bin:$PATH"
+
+# cmatrix paints its background ANSI black (color0); make that see-through in kitty while it runs
+cmatrix() {
+    printf '\e]21;transparent_background_color1=#1e2026\e\\'
+    command cmatrix "$@"
+    printf '\e]21;transparent_background_color1\e\\'
+}
+
+# Claude Code on DeepSeek (key in ~/.config/deepseek/api-key)
+ds() {
+    ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic \
+    ANTHROPIC_AUTH_TOKEN=$(cat ~/.config/deepseek/api-key) \
+    ANTHROPIC_MODEL=deepseek-v4-pro \
+    ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-pro \
+    ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-pro \
+    ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-flash \
+    CLAUDE_CODE_SUBAGENT_MODEL=deepseek-flash \
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+    claude "$@"
+}
+
+alias cx='codex --dangerously-bypass-approvals-and-sandbox'
+# ===== Fin base alexsh =====
+
 # Add your own exports, aliases, and functions here.
 #
 # Make an alias for invoking commands you use constantly
@@ -55,8 +83,36 @@ source "$OMARCHY_PATH/default/bash/rc"
 
 alias agy="$HOME/.local/bin/agy"
 
-# Fastfetch wrapper with sequential .icon logo rotation
-[[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fastfetch.sh" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fastfetch.sh"
+# Saludo de arranque:
+# - kitty: pixfetch con arte pixel (estilo alexsh), una vez por ventana.
+# - otros terminales: rotación de logos de rf-dotfiles.
+if [[ $TERM == xterm-kitty && -z $FASTFETCH_SHOWN ]] && command -v pixfetch >/dev/null; then
+    export FASTFETCH_SHOWN=1
+    __ff_art=$(pixfetch --pick)  # pinned, so redraws keep this window's picture
+    __ff_cmds=0 __ff_size=$(tput cols)x$(tput lines)
+    PROMPT_COMMAND="((__ff_cmds++)); ${PROMPT_COMMAND}"
+    __ff_winch() {
+        # too late to redraw: drop the art so reflowed text does not slide under it
+        if (( __ff_cmds > 1 )); then
+            printf '\e_Ga=d,d=A\e\\'
+            trap - WINCH
+            return
+        fi
+        local size=$(tput cols)x$(tput lines) now
+        while sleep 0.06; now=$(tput cols)x$(tput lines); [[ $now != $size ]]; do size=$now; done
+        [[ $size != $__ff_size ]] || return
+        __ff_size=$size
+        PIXFETCH_ART=$__ff_art PIXFETCH_REDRAW=1 pixfetch
+        (( __ff_cmds )) || return 0
+        local ps=${PS1@P}
+        printf '%s' "${ps//[$'\001\002']/}"
+    }
+    trap __ff_winch WINCH
+    PIXFETCH_ART=$__ff_art pixfetch
+else
+    # Fastfetch wrapper with sequential .icon logo rotation
+    [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fastfetch.sh" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fastfetch.sh"
+fi
 
 # Helpers de polaridad de terminal por sesión (contrato RF_TERM_THEME)
 term-light() {
@@ -296,3 +352,8 @@ alias boveda-off="cerrar-boveda"
 {{- end }}
 {{- end }}
 
+# Prompt Starship (config: ~/.config/starship.toml)
+command -v starship >/dev/null && eval "$(starship init bash)"
+
+# Machine-local, untracked additions
+[ -f ~/.bashrc.local ] && . ~/.bashrc.local
