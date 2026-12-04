@@ -198,3 +198,20 @@ Al modificar `.chezmoidata/packages.json`, Chezmoi detecta el cambio de hash en 
      git -C /z/rf-dotfiles pull --ff-only origin master
      ```
    - Ejecutar `make converge` en el vault de workstation para certificar que el playbook reporta `Cambios aplicados en capas 01-07: 0`.
+
+### Shortcut map de Clavis (override manual)
+
+- Fuente versionada: `dot_config/clavis/shortcut-map.json` → `~/.config/clavis/shortcut-map.json`.
+- El overlay `ShortcutMap.qml` lo lee en caliente (`FileView` con `watchChanges`); al editarlo no hace falta reiniciar `clavis-shell`.
+- Campos:
+  - `order`: orden de las secciones.
+  - `titles`: renombra secciones.
+  - `categories`: `"Tecla": "Categoría"` o `["Categoría A", "Categoría B"]` para que una tecla aparezca en varias secciones.
+  - `hidden`: teclas que no se muestran.
+  - `extra`: entradas que el parser upstream de Niri no entrega. Los binds de rueda (`WheelScroll`) se filtran en `niri_config.py`, así que viven aquí.
+- Flujo al cambiar keybindings:
+  1. Actualizar la configuración de Niri.
+  2. Ejecutar `clavis-shortcut-map-check` (valida el JSON contra los bindings reales).
+  3. Ajustar `shortcut-map.json`.
+  4. `chezmoi apply --source=/z/rf-dotfiles` y verificar el overlay con `Mod+Slash`.
+- No editar a mano `/etc/xdg/quickshell/clavis/...`: el overlay se actualiza desde el fork de Clavis (`/opt/src/quickshell`) y este JSON solo controla la presentación.
