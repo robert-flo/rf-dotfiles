@@ -4,7 +4,7 @@ animations {
     }
 
     window-open {
-        duration-ms 500
+        duration-ms 150
         curve "cubic-bezier" 0.05 0.9 0.1 1.05
     }
 
