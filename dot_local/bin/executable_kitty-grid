@@ -10,6 +10,7 @@ COLS="${GRID_COLS:-5}"
 ROWS="${GRID_ROWS:-2}"
 WS="${GRID_WORKSPACE:-9}"
 WAIT="${GRID_WAIT:-15}"
+DELAY="${GRID_DELAY:-1.5}"
 DRY="${GRID_DRY_RUN:-0}"
 
 niri_action() {
@@ -69,6 +70,9 @@ for ((c = 0; c < COLS; c++)); do
             niri_action set-column-width "20%"
             niri_action set-window-height "50%"
         fi
+
+        # Ritmo humano entre terminales (configurable con GRID_DELAY).
+        [[ $DRY == 1 ]] || sleep "$DELAY"
     done
 done
 
