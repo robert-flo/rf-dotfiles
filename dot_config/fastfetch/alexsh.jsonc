@@ -22,7 +22,7 @@
     { "type": "os",       "key": " os",     "format": "{pretty-name}" },
     { "type": "kernel",   "key": " kernel", "format": "{release}" },
     { "type": "wm",       "key": " wm",     "format": "{pretty-name}" },
-    { "type": "shell",    "key": " shell",  "format": "{pretty-name}" },
+    { "type": "shell",    "key": " shell",  "format": "bash" },
     { "type": "terminal", "key": " term",   "format": "{pretty-name}" },
     { "type": "packages", "key": " pkgs" },
     { "type": "uptime",   "key": " uptime" },
