@@ -640,16 +640,16 @@ binds {
     Mod+R { switch-preset-column-width; }
 
     Mod+Alt+R { switch-preset-window-height; }
-    Mod+Ctrl+R hotkey-overlay-title="Reset Window Dimensions (Height & Width)" { spawn-sh "niri msg action reset-window-height; niri msg action set-column-width 50%"; }
+    Mod+Ctrl+R hotkey-overlay-title="Reset Window Size" { spawn-sh "niri msg action reset-window-height; niri msg action set-column-width 50%"; }
 
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
-    Mod+Alt+F hotkey-overlay-title="Toggle Windowed Fullscreen (Pick Window)" { spawn-sh "niri msg action toggle-windowed-fullscreen --id $(niri msg --json pick-window | jq '.id')"; }
+    Mod+Alt+F hotkey-overlay-title="Toggle Fullscreen" { spawn-sh "niri msg action toggle-windowed-fullscreen --id $(niri msg --json pick-window | jq '.id')"; }
 
     // Toggle single focused window to screen edges: Super+F10 (clavis/binds.kdl)
 
     // Expand the focused column to space not taken up by other fully visible columns (Toggle).
-    Mod+Ctrl+F hotkey-overlay-title="Toggle Expand Column to Available Space" { spawn-sh "clavis-expand-toggle.sh"; }
+    Mod+Ctrl+F hotkey-overlay-title="Expand Column" { spawn-sh "clavis-expand-toggle.sh"; }
 
     Mod+C { center-column; }
 
@@ -676,7 +676,7 @@ binds {
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // Toggle sticky window (make floating and follow across all workspaces)
-    Mod+S repeat=false hotkey-overlay-title="Toggle Window Sticky (Follow Workspaces)" { spawn-sh "clavis-sticky-toggle.sh"; }
+    Mod+S repeat=false hotkey-overlay-title="Toggle Sticky" { spawn-sh "clavis-sticky-toggle.sh"; }
 
     // Toggle tabbed column display mode.
     // Windows in this column will appear as vertical tabs,
@@ -698,7 +698,7 @@ binds {
     // Mod+Shift+Space { switch-layout "prev"; }
 
     Print { screenshot; }
-    Shift+Print { spawn-sh "clavis-screenshot-annotate.sh"; }
+    Shift+Print hotkey-overlay-title="Screenshot: Annotate" { spawn-sh "clavis-screenshot-annotate.sh"; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
     Mod+Shift+X hotkey-overlay-title="Color Picker: Niri Native (HEX to Clipboard)" { spawn-sh "niri msg pick-color | grep -oP '#[0-9a-fA-F]+' | tr -d '\n' | wl-copy"; }
@@ -718,27 +718,27 @@ binds {
     Mod+Shift+P { power-off-monitors; }
 
     // Hot reload Niri & Clavis Shell in Place
-    Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Reload Desktop: Niri & Clavis Shell" { spawn-sh "clavis-reload.sh"; }
+    Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Reload Desktop: Niri &amp; Clavis Shell" { spawn-sh "clavis-reload.sh"; }
 
     // Night Mode / Eye Care toggle
-    Mod+Alt+N repeat=false { spawn-sh "clavis-toggle-night.sh"; }
+    Mod+Alt+N repeat=false hotkey-overlay-title="Night Light: Toggle" { spawn-sh "clavis-toggle-night.sh"; }
 
     // Quick selection translation (English <-> Spanish)
-    Mod+Alt+E repeat=false { spawn-sh "clavis-translate.sh"; }
+    Mod+Alt+E repeat=false hotkey-overlay-title="Translate Selection" { spawn-sh "clavis-translate.sh"; }
 
     // Quick date and time OSD notification
-    Mod+Alt+T repeat=false hotkey-overlay-title="Date & Time Notice" { spawn-sh "clavis-time-notice.sh"; }
+    Mod+Alt+T repeat=false hotkey-overlay-title="Date &amp; Time Notice" { spawn-sh "clavis-time-notice.sh"; }
 
     // Quick wallpaper / video favorite slots (1..9)
-    Mod+Shift+1 { spawn "clavis-wallpaper-slot.sh" "1"; }
-    Mod+Shift+2 { spawn "clavis-wallpaper-slot.sh" "2"; }
-    Mod+Shift+3 { spawn "clavis-wallpaper-slot.sh" "3"; }
-    Mod+Shift+4 { spawn "clavis-wallpaper-slot.sh" "4"; }
-    Mod+Shift+5 { spawn "clavis-wallpaper-slot.sh" "5"; }
-    Mod+Shift+6 { spawn "clavis-wallpaper-slot.sh" "6"; }
-    Mod+Shift+7 { spawn "clavis-wallpaper-slot.sh" "7"; }
-    Mod+Shift+8 { spawn "clavis-wallpaper-slot.sh" "8"; }
-    Mod+Shift+9 { spawn "clavis-wallpaper-slot.sh" "9"; }
+    Mod+Shift+1 hotkey-overlay-title="Wallpaper Slot 1" { spawn "clavis-wallpaper-slot.sh" "1"; }
+    Mod+Shift+2 hotkey-overlay-title="Wallpaper Slot 2" { spawn "clavis-wallpaper-slot.sh" "2"; }
+    Mod+Shift+3 hotkey-overlay-title="Wallpaper Slot 3" { spawn "clavis-wallpaper-slot.sh" "3"; }
+    Mod+Shift+4 hotkey-overlay-title="Wallpaper Slot 4" { spawn "clavis-wallpaper-slot.sh" "4"; }
+    Mod+Shift+5 hotkey-overlay-title="Wallpaper Slot 5" { spawn "clavis-wallpaper-slot.sh" "5"; }
+    Mod+Shift+6 hotkey-overlay-title="Wallpaper Slot 6" { spawn "clavis-wallpaper-slot.sh" "6"; }
+    Mod+Shift+7 hotkey-overlay-title="Wallpaper Slot 7" { spawn "clavis-wallpaper-slot.sh" "7"; }
+    Mod+Shift+8 hotkey-overlay-title="Wallpaper Slot 8" { spawn "clavis-wallpaper-slot.sh" "8"; }
+    Mod+Shift+9 hotkey-overlay-title="Wallpaper Slot 9" { spawn "clavis-wallpaper-slot.sh" "9"; }
 }
 
 include "clavis/binds.kdl";
