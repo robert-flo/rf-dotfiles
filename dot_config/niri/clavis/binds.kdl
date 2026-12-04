@@ -31,10 +31,8 @@ binds {
         spawn "qs" "-c" "clavis" "ipc" "call" "lock" "open";
     };
 
-    // Super+Shift+F1: panel Visualizer (antes en Super+F1).
-    Super+Shift+F1 hotkey-overlay-title="Visualizer" repeat=false {
-        spawn "qs" "-c" "clavis" "ipc" "call" "visualizer" "panel";
-    };
+    // Super+Shift+F1 queda libre: el target "visualizer" ya no existe en la
+    // shell (verificado con `qs -c clavis ipc show`). Si vuelve, se reasigna acá.
 
     // Super+F1: grid 5x2 de kitty en el workspace 9.
     Super+F1 hotkey-overlay-title="Kitty Grid (workspace 9)" {
