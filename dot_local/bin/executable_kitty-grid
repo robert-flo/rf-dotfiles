@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Arma el grid 5x2 de kitty en el workspace 9, lanzando una terminal por
+# segundo: cada kitty abre su pixfetch con un pixel-art nuevo.
+# Eye-candy: no toca archivos. Atajo: Super+F1.
+#
+# Variables de entorno para probar: GRID_DRY_RUN=1, GRID_WORKSPACE, GRID_DELAY.
+set -uo pipefail
+
+COLS="${GRID_COLS:-5}"
+ROWS="${GRID_ROWS:-2}"
+WS="${GRID_WORKSPACE:-9}"
+DELAY="${GRID_DELAY:-1}"
+DRY="${GRID_DRY_RUN:-0}"
+
+niri_action() {
+    if [[ $DRY == 1 ]]; then
+        printf '[dry-run] niri msg action %s\n' "$*"
+    else
+        niri msg action "$@" >/dev/null 2>&1 || true
+    fi
+}
+
+launch_kitty() {
+    if [[ $DRY == 1 ]]; then
+        echo '[dry-run] kitty'
+    else
+        setsid kitty >/dev/null 2>&1 &
+    fi
+    sleep "$DELAY"
+}
+
+niri_action focus-workspace "$WS"
+sleep 0.3
+
+for ((c = 0; c < COLS; c++)); do
+    for ((r = 0; r < ROWS; r++)); do
+        launch_kitty
+        niri_action set-column-width "20%"
+        if ((r > 0)); then
+            # La ventana nueva abre como columna a la derecha; se consume en la
+            # columna anterior para quedar apilada debajo (mitad de alto).
+            niri_action focus-column-left
+            niri_action consume-window-into-column
+        fi
+    done
+done
