@@ -79,3 +79,30 @@ done
 # Volver al inicio: al terminar el foco queda en la última columna y el
 # viewport queda corrido a la derecha.
 niri_action focus-column-first
+
+# ------------------------------------------------------------------------------
+# Ideas para generalizar (esto no es exclusivo de terminales):
+# Las acciones de Niri usadas son genéricas: spawn (cualquier comando),
+# focus-window --id, set-column-width / set-window-height,
+# consume-window-into-column y focus-column-first. Lo único específico de kitty
+# es el comando que se lanza.
+#
+# Límites reales a resolver:
+#   1. Ventanas flotantes: si la app abre flotante, set-column-width no aplica.
+#      Habría que forzar tiling (toggle-window-floating) o usar una regla.
+#   2. Tamaños mínimos/máximos: algunas apps no aceptan el 20 % o el 50 %.
+#   3. Ventanas múltiples: apps con splash, diálogos o varias ventanas pueden
+#      hacer que el "nuevo window id" no sea el principal. Se resuelve esperando
+#      por app_id/título en vez del primer id nuevo.
+#
+# Evolución natural: convertir kitty-grid en un niri-layout declarativo, p. ej.
+#   [[column]]
+#   width = "20%"
+#   apps = ["kitty", "nautilus"]
+#
+#   [[column]]
+#   width = "35%"
+#   apps = ["zen-browser"]
+# y que espere cada ventana, arme las columnas y vuelva al inicio. Así se
+# experimentan combinaciones sin tocar bash.
+# ------------------------------------------------------------------------------
