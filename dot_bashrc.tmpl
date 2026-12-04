@@ -105,13 +105,13 @@ if [[ $TERM == xterm-kitty && -z $FASTFETCH_SHOWN ]] && command -v pixfetch >/de
         while sleep 0.06; now=$(tput cols)x$(tput lines); [[ $now != $size ]]; do size=$now; done
         [[ $size != $__ff_size ]] || return
         __ff_size=$size
-        PIXFETCH_ART=$__ff_art PIXFETCH_REDRAW=1 pixfetch
+        PIXFETCH_ART=$__ff_art PIXFETCH_REDRAW=1 pixfetch --config "$HOME/.config/fastfetch/alexsh.jsonc"
         (( __ff_cmds )) || return 0
         local ps=${PS1@P}
         printf '%s' "${ps//[$'\001\002']/}"
     }
     trap __ff_winch WINCH
-    PIXFETCH_ART=$__ff_art pixfetch
+    PIXFETCH_ART=$__ff_art pixfetch --config "$HOME/.config/fastfetch/alexsh.jsonc"
 else
     # Fastfetch wrapper with sequential .icon logo rotation
     [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fastfetch.sh" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/fastfetch.sh"
