@@ -1,7 +1,8 @@
 # t3code: sin telemetría en cualquier bash, también no interactivo.
 export T3CODE_TELEMETRY_ENABLED=false
 export T3CODE_OTEL_SDK_DISABLED=true
-{{- if and (ne .chezmoi.username "niri-upstream") (ne (env "CHEZMOI_PROFILE") "clavis-upstream") }}
+{{- $kakuProfile := env "CHEZMOI_PROFILE" }}
+{{- if or (and $kakuProfile (ne $kakuProfile "clavis-upstream")) (and (not $kakuProfile) (ne .chezmoi.username "niri-upstream")) }}
 # KakuBoard: almacén SQLite compartido multi-usuario en cualquier bash.
 export OPENBOARD_STORE=/z/kaku-board/OpenBoard.sqlite
 {{- end }}

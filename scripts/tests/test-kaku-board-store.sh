@@ -68,68 +68,70 @@ check "dot_zshenv sin rutas /home/<user>" \
   [ -z "$(grep -F '/home/' "$ZSHENV_FILE" 2>/dev/null || true)" ]
 
 # --- Matriz de los 4 perfiles --------------------------------------------------
-managed_files() {
-  CHEZMOI_PROFILE="$1" chezmoi managed \
+dump_managed() {
+  local profile="$1"
+  local kind="$2"
+  local dest="$3"
+  CHEZMOI_PROFILE="$profile" chezmoi managed \
     --source="$REPO_ROOT" \
     --config="$WORK/chezmoi.toml" \
     --persistent-state="$WORK/state.boltdb" \
-    --include=files -p relative
+    --include="$kind" -p relative > "$dest"
 }
 
-managed_scripts() {
-  CHEZMOI_PROFILE="$1" chezmoi managed \
-    --source="$REPO_ROOT" \
-    --config="$WORK/chezmoi.toml" \
-    --persistent-state="$WORK/state.boltdb" \
-    --include=scripts -p relative
-}
+assert_has_line() { grep -Fxq "$2" "$1"; }
+assert_no_line() { ! grep -Fxq "$2" "$1"; }
 
 for profile in clavis omarchy nyxuri clavis-upstream; do
-  check "chezmoi lista archivos gestionados en $profile" [ "$(managed_files "$profile" | wc -l)" -gt 10 ]
+  dump_managed "$profile" files "$WORK/files-$profile.txt"
+  dump_managed "$profile" scripts "$WORK/scripts-$profile.txt"
+  check "chezmoi lista archivos gestionados en $profile" [ "$(wc -l < "$WORK/files-$profile.txt")" -gt 10 ]
 done
 
 # clavis: todos los artefactos
 check "clavis gestiona .config/environment.d/90-kaku-board.conf" \
-  grep -Fxq '.config/environment.d/90-kaku-board.conf' <(managed_files clavis)
-check "clavis gestiona .zshenv" grep -Fxq '.zshenv' <(managed_files clavis)
+  assert_has_line "$WORK/files-clavis.txt" '.config/environment.d/90-kaku-board.conf'
+check "clavis gestiona .zshenv" assert_has_line "$WORK/files-clavis.txt" '.zshenv'
 check "clavis gestiona .config/fish/conf.d/rf-common.fish" \
-  grep -Fxq '.config/fish/conf.d/rf-common.fish' <(managed_files clavis)
+  assert_has_line "$WORK/files-clavis.txt" '.config/fish/conf.d/rf-common.fish'
 check "clavis gestiona .gemini/config/mcp_config.json" \
-  grep -Fxq '.gemini/config/mcp_config.json' <(managed_files clavis)
+  assert_has_line "$WORK/files-clavis.txt" '.gemini/config/mcp_config.json'
 check "clavis incluye script kaku-board-store.sh" \
-  grep -Fxq 'kaku-board-store.sh' <(managed_scripts clavis)
+  assert_has_line "$WORK/scripts-clavis.txt" 'kaku-board-store.sh'
 
 # omarchy: sin .config/environment.d, con sistema + shells + mcp
 check "omarchy excluye .config/environment.d/90-kaku-board.conf" \
-  [ -z "$(managed_files omarchy | grep -Fx '.config/environment.d/90-kaku-board.conf' || true)" ]
-check "omarchy gestiona .zshenv" grep -Fxq '.zshenv' <(managed_files omarchy)
+  assert_no_line "$WORK/files-omarchy.txt" '.config/environment.d/90-kaku-board.conf'
+check "omarchy gestiona .zshenv" assert_has_line "$WORK/files-omarchy.txt" '.zshenv'
 check "omarchy gestiona .config/fish/conf.d/rf-common.fish" \
-  grep -Fxq '.config/fish/conf.d/rf-common.fish' <(managed_files omarchy)
+  assert_has_line "$WORK/files-omarchy.txt" '.config/fish/conf.d/rf-common.fish'
 check "omarchy gestiona .gemini/config/mcp_config.json" \
-  grep -Fxq '.gemini/config/mcp_config.json' <(managed_files omarchy)
+  assert_has_line "$WORK/files-omarchy.txt" '.gemini/config/mcp_config.json'
 check "omarchy incluye script kaku-board-store.sh" \
-  grep -Fxq 'kaku-board-store.sh' <(managed_scripts omarchy)
+  assert_has_line "$WORK/scripts-omarchy.txt" 'kaku-board-store.sh'
 
 # nyxuri: sin .config/environment.d ni fish, con sistema + .zshenv + mcp
 check "nyxuri excluye .config/environment.d/90-kaku-board.conf" \
-  [ -z "$(managed_files nyxuri | grep -Fx '.config/environment.d/90-kaku-board.conf' || true)" ]
+  assert_no_line "$WORK/files-nyxuri.txt" '.config/environment.d/90-kaku-board.conf'
 check "nyxuri excluye .config/fish/conf.d/rf-common.fish" \
-  [ -z "$(managed_files nyxuri | grep -Fx '.config/fish/conf.d/rf-common.fish' || true)" ]
-check "nyxuri gestiona .zshenv" grep -Fxq '.zshenv' <(managed_files nyxuri)
+  assert_no_line "$WORK/files-nyxuri.txt" '.config/fish/conf.d/rf-common.fish'
+check "nyxuri gestiona .zshenv" assert_has_line "$WORK/files-nyxuri.txt" '.zshenv'
 check "nyxuri gestiona .gemini/config/mcp_config.json" \
-  grep -Fxq '.gemini/config/mcp_config.json' <(managed_files nyxuri)
+  assert_has_line "$WORK/files-nyxuri.txt" '.gemini/config/mcp_config.json'
 check "nyxuri incluye script kaku-board-store.sh" \
-  grep -Fxq 'kaku-board-store.sh' <(managed_scripts nyxuri)
+  assert_has_line "$WORK/scripts-nyxuri.txt" 'kaku-board-store.sh'
 
 # clavis-upstream: todo excluido
 check "clavis-upstream excluye .config/environment.d/90-kaku-board.conf" \
-  [ -z "$(managed_files clavis-upstream | grep -Fx '.config/environment.d/90-kaku-board.conf' || true)" ]
+  assert_no_line "$WORK/files-clavis-upstream.txt" '.config/environment.d/90-kaku-board.conf'
 check "clavis-upstream excluye .zshenv" \
-  [ -z "$(managed_files clavis-upstream | grep -Fx '.zshenv' || true)" ]
+  assert_no_line "$WORK/files-clavis-upstream.txt" '.zshenv'
+check "clavis-upstream excluye .config/fish/conf.d/rf-common.fish" \
+  assert_no_line "$WORK/files-clavis-upstream.txt" '.config/fish/conf.d/rf-common.fish'
 check "clavis-upstream excluye .gemini/config/mcp_config.json" \
-  [ -z "$(managed_files clavis-upstream | grep -Fx '.gemini/config/mcp_config.json' || true)" ]
+  assert_no_line "$WORK/files-clavis-upstream.txt" '.gemini/config/mcp_config.json'
 check "clavis-upstream excluye script kaku-board-store.sh" \
-  [ -z "$(managed_scripts clavis-upstream | grep -Fx 'kaku-board-store.sh' || true)" ]
+  assert_no_line "$WORK/scripts-clavis-upstream.txt" 'kaku-board-store.sh'
 
 # --- Script de sistema: convergencia, idempotencia y manejo de sudo ------------
 if [ -x "$WORK/sys-hook.sh" ]; then
@@ -250,9 +252,14 @@ if [ -f "$ZSHENV_FILE" ]; then
     # shellcheck disable=SC2016
     val_zsh="$(env -i HOME="$WORK/fakehome" PATH="/usr/bin:/bin" zsh -f -c 'source "$1"; printf "%s" "${OPENBOARD_STORE:-}"' _ "$ZSHENV_FILE")"
     check "zsh (~/.zshenv) exporta OPENBOARD_STORE" [ "$val_zsh" = "$EXPECTED_STORE" ]
+    # shellcheck disable=SC2016
+    val_zdot="$(env -i HOME="$WORK/fakehome" PATH="/usr/bin:/bin" zsh -f -c 'source "$1"; printf "%s" "${OPENBOARD_STORE:-}"' _ "$REPO_ROOT/dot_config/zsh/dot_zshenv")"
+    check "zsh (ZDOTDIR/.zshenv) exporta OPENBOARD_STORE" [ "$val_zdot" = "$EXPECTED_STORE" ]
   else
     check "dot_zshenv exporta OPENBOARD_STORE" \
       grep -Fxq "export OPENBOARD_STORE=$EXPECTED_STORE" "$ZSHENV_FILE"
+    check "dot_config/zsh/dot_zshenv exporta OPENBOARD_STORE" \
+      grep -Fxq "export OPENBOARD_STORE=$EXPECTED_STORE" "$REPO_ROOT/dot_config/zsh/dot_zshenv"
   fi
 else
   fail "zsh (~/.zshenv) exporta OPENBOARD_STORE"

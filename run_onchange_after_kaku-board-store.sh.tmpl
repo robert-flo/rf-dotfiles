@@ -2,6 +2,7 @@
 # Propaga OPENBOARD_STORE=/z/kaku-board/OpenBoard.sqlite en /etc/environment.d
 # para todas las sesiones gráficas y de usuario (incluidos perfiles que ignoran
 # ~/.config/environment.d). Idempotente: no reescribe si ya coincide.
+# 90-kaku-board.conf hash: {{ include "dot_config/environment.d/90-kaku-board.conf" | sha256sum }}
 set -euo pipefail
 
 env_file="${KAKU_BOARD_ENV_FILE:-/etc/environment.d/90-kaku-board.conf}"
