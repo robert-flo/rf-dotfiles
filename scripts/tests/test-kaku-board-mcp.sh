@@ -40,7 +40,14 @@ if command -v shellcheck >/dev/null 2>&1; then
 fi
 
 # --- Perfiles: incluido en clavis/omarchy/nyxuri, excluido en clavis-upstream ---
-managed() { CHEZMOI_PROFILE="$1" chezmoi managed --source="$REPO_ROOT" --include=files -p relative; }
+: > "$WORK/managed.toml"
+managed() {
+  CHEZMOI_PROFILE="$1" chezmoi managed \
+    --source="$REPO_ROOT" \
+    --config="$WORK/managed.toml" \
+    --persistent-state="$WORK/managed.boltdb" \
+    --include=files -p relative
+}
 
 for profile in clavis omarchy nyxuri clavis-upstream; do
   check "chezmoi lista archivos gestionados en $profile" [ "$(managed "$profile" | wc -l)" -gt 10 ]
@@ -52,7 +59,7 @@ for profile in clavis omarchy nyxuri; do
 done
 
 check "clavis-upstream excluye .gemini completamente" \
-  [ -z "$(CHEZMOI_PROFILE=clavis-upstream chezmoi managed --source="$REPO_ROOT" -p relative | grep -E '^\.gemini(/|$)' || true)" ]
+  [ -z "$(CHEZMOI_PROFILE=clavis-upstream chezmoi managed --source="$REPO_ROOT" --config="$WORK/managed.toml" --persistent-state="$WORK/managed.boltdb" -p relative | grep -E '^\.gemini(/|$)' || true)" ]
 
 # --- Helpers de sandbox chezmoi ------------------------------------------------
 new_sandbox() {
@@ -63,29 +70,22 @@ new_sandbox() {
   printf '%s\n' "$dir"
 }
 
-apply_mcp() {
-  local dir="$1"
-  CHEZMOI_PROFILE=clavis chezmoi apply \
+chezmoi_mcp() {
+  local subcmd="$1"
+  local dir="$2"
+  shift 2
+  CHEZMOI_PROFILE=clavis chezmoi "$subcmd" \
     --source="$REPO_ROOT" \
     --destination="$dir/home" \
     --config="$dir/chezmoi.toml" \
     --persistent-state="$dir/state.boltdb" \
     --parent-dirs \
-    --force \
+    "$@" \
     "$dir/home/.gemini/config/mcp_config.json"
 }
 
-diff_mcp() {
-  local dir="$1"
-  CHEZMOI_PROFILE=clavis chezmoi diff \
-    --source="$REPO_ROOT" \
-    --destination="$dir/home" \
-    --config="$dir/chezmoi.toml" \
-    --persistent-state="$dir/state.boltdb" \
-    --parent-dirs \
-    --no-pager \
-    "$dir/home/.gemini/config/mcp_config.json"
-}
+apply_mcp() { chezmoi_mcp apply "$1" --force; }
+diff_mcp() { chezmoi_mcp diff "$1" --no-pager; }
 
 assert_no_diff() {
   local dir="$1"
@@ -148,7 +148,7 @@ cat > "$sb/home/.gemini/config/mcp_config.json" <<'EOF'
       "disabled": false
     },
     "openboard": {
-      "command": "/home/niri/.local/bin/openboard",
+      "command": "/opt/legacy/bin/openboard",
       "args": ["serve"],
       "disabled": true
     }
@@ -177,30 +177,28 @@ check "apply sobre archivo ya conforme tiene éxito" apply_mcp "$sb"
 check "archivo ya conforme se preserva byte a byte" \
   cmp -s "$sb/before.json" "$sb/home/.gemini/config/mcp_config.json"
 
-# --- Caso 5: JSON corrupto o no-objeto falla sin pisar -------------------------
-sb="$(new_sandbox corrupt)"
-mkdir -p "$sb/home/.gemini/config"
-printf '{invalid json\n' > "$sb/home/.gemini/config/mcp_config.json"
-cp "$sb/home/.gemini/config/mcp_config.json" "$sb/before.json"
-if apply_mcp "$sb" >/dev/null 2>&1; then
-  fail "JSON corrupto debe fallar sin sobreescribir"
-else
-  pass "JSON corrupto falla en lugar de sobreescribir"
-fi
-check "JSON corrupto queda intacto tras fallo" \
-  cmp -s "$sb/before.json" "$sb/home/.gemini/config/mcp_config.json"
+# --- Caso 5: JSON corrupto o malformado falla sin pisar ------------------------
+check_invalid_payload() {
+  local name="$1"
+  local label="$2"
+  local payload="$3"
+  local dir
+  dir="$(new_sandbox "$name")"
+  mkdir -p "$dir/home/.gemini/config"
+  printf '%s\n' "$payload" > "$dir/home/.gemini/config/mcp_config.json"
+  cp "$dir/home/.gemini/config/mcp_config.json" "$dir/before.json"
+  if apply_mcp "$dir" >/dev/null 2>&1; then
+    fail "$label debe fallar sin sobreescribir"
+  else
+    pass "$label falla en lugar de sobreescribir"
+  fi
+  check "$label queda intacto tras fallo" \
+    cmp -s "$dir/before.json" "$dir/home/.gemini/config/mcp_config.json"
+}
 
-sb="$(new_sandbox non-object)"
-mkdir -p "$sb/home/.gemini/config"
-printf '["not","an","object"]\n' > "$sb/home/.gemini/config/mcp_config.json"
-cp "$sb/home/.gemini/config/mcp_config.json" "$sb/before.json"
-if apply_mcp "$sb" >/dev/null 2>&1; then
-  fail "JSON no-objeto debe fallar sin sobreescribir"
-else
-  pass "JSON no-objeto falla en lugar de sobreescribir"
-fi
-check "JSON no-objeto queda intacto tras fallo" \
-  cmp -s "$sb/before.json" "$sb/home/.gemini/config/mcp_config.json"
+check_invalid_payload corrupt "JSON corrupto" '{invalid json'
+check_invalid_payload non-object "JSON no-objeto" '["not","an","object"]'
+check_invalid_payload bad-mcp-servers ".mcpServers no-objeto" '{"mcpServers":["bad"]}'
 
 printf '\n%d passed, %d failed\n' "$PASS_COUNT" "$FAIL_COUNT"
 [ "$FAIL_COUNT" -eq 0 ]
