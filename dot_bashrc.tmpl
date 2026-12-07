@@ -1,6 +1,11 @@
 # t3code: sin telemetría en cualquier bash, también no interactivo.
 export T3CODE_TELEMETRY_ENABLED=false
 export T3CODE_OTEL_SDK_DISABLED=true
+{{- $kakuProfile := env "CHEZMOI_PROFILE" }}
+{{- if or (and $kakuProfile (ne $kakuProfile "clavis-upstream")) (and (not $kakuProfile) (ne .chezmoi.username "niri-upstream")) }}
+# KakuBoard: almacén SQLite compartido multi-usuario en cualquier bash.
+export OPENBOARD_STORE=/z/kaku-board/OpenBoard.sqlite
+{{- end }}
 {{- if ne .chezmoi.username "niri-upstream" }}
 # Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
 [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap

@@ -76,6 +76,7 @@ clavis-postinstall.sh
 .Android/**
 .face
 .fonts/**
+.gemini/**
 .grok/**
 .icons/**
 .local/**
@@ -111,6 +112,7 @@ install-herdr-skill.sh
 install-hunk.sh
 install-opencode.sh
 install-spicetify.sh
+kaku-board-store.sh
 mask-notification-daemons.sh
 monocode-opencode.sh
 t3code-telemetry.sh
@@ -188,8 +190,9 @@ t3code-telemetry.sh
 .config/systemd/user/niri.service.wants/herdr.service
 .config/systemd/user/timers.target.wants/**
 
-# environment.d: solo entorno de sesión; fuera t3code, mpvpaper y xdg-menu
+# environment.d: solo entorno de sesión; fuera t3code, mpvpaper, xdg-menu y kaku-board
 .config/environment.d/40-xdg-menu.conf
+.config/environment.d/90-kaku-board.conf
 .config/environment.d/clavis-mpvpaper.conf
 .config/environment.d/t3code.conf
 {{ end }}

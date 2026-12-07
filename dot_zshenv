@@ -1,0 +1,7 @@
+# ~/.zshenv - Managed by Chezmoi
+# t3code: sin telemetría en cualquier zsh, no solo en el rc interactivo.
+export T3CODE_TELEMETRY_ENABLED=false
+export T3CODE_OTEL_SDK_DISABLED=true
+
+# KakuBoard: almacén SQLite compartido multi-usuario en cualquier zsh.
+export OPENBOARD_STORE=/z/kaku-board/OpenBoard.sqlite
