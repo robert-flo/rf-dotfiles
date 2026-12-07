@@ -1,0 +1,3 @@
+# ~/.zshenv - Managed by Chezmoi
+# KakuBoard: almacén SQLite compartido multi-usuario en cualquier zsh.
+export OPENBOARD_STORE=/z/kaku-board/OpenBoard.sqlite
