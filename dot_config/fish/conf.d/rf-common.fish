@@ -7,6 +7,9 @@
 set -gx T3CODE_TELEMETRY_ENABLED false
 set -gx T3CODE_OTEL_SDK_DISABLED true
 
+# KakuBoard: almacén SQLite compartido multi-usuario. Misma variable que bash, zsh y environment.d.
+set -gx OPENBOARD_STORE /z/kaku-board/OpenBoard.sqlite
+
 # 1. Entorno base y editor
 set -g fish_greeting ""
 set -gx XDG_CONFIG_HOME $HOME/.config
