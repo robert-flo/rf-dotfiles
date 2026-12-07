@@ -2,11 +2,11 @@
 export T3CODE_TELEMETRY_ENABLED=false
 export T3CODE_OTEL_SDK_DISABLED=true
 {{- $kakuProfile := env "CHEZMOI_PROFILE" }}
-{{- if or (and $kakuProfile (ne $kakuProfile "clavis-upstream")) (and (not $kakuProfile) (ne .chezmoi.username "niri-upstream")) }}
+{{- if or (and $kakuProfile (ne $kakuProfile "clavis-upstream")) (and (not $kakuProfile) (and (ne .chezmoi.username "niri-upstream") (ne .chezmoi.username "niri-haku"))) }}
 # KakuBoard: almacén SQLite compartido multi-usuario en cualquier bash.
 export OPENBOARD_STORE=/z/kaku-board/OpenBoard.sqlite
 {{- end }}
-{{- if ne .chezmoi.username "niri-upstream" }}
+{{- if and (ne .chezmoi.username "niri-upstream") (ne .chezmoi.username "niri-haku") }}
 # Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
 [[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
 
@@ -24,7 +24,7 @@ export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_
 
 [[ $- != *i* ]] && return
 {{- if or (hasPrefix "niri" .chezmoi.username) (hasPrefix "nyxuri" .chezmoi.username) }}
-{{- if ne .chezmoi.username "niri-upstream" }}
+{{- if and (ne .chezmoi.username "niri-upstream") (ne .chezmoi.username "niri-haku") }}
 
 # Load Omarchy environment before switching to fish so fish inherits it
 # without paying for bash's interactive rc hooks.
@@ -44,7 +44,7 @@ if [[ -t 0 && -t 1 && -z ${NO_FISH:-} && -z ${BASH_EXECUTION_STRING:-} && ${TERM
   exec fish $LOGIN_OPTION
 fi
 {{- end }}
-{{- if eq .chezmoi.username "niri-upstream" }}
+{{- if or (eq .chezmoi.username "niri-upstream") (eq .chezmoi.username "niri-haku") }}
 
 PS1='[\u@\h \W]\$ '
 alias ls='ls --color=auto'
