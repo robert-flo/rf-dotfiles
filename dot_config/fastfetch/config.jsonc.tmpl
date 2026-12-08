@@ -1,4 +1,4 @@
-{{- if eq .chezmoi.username "niri-upstream" -}}
+{{- if or (eq .chezmoi.username "niri-upstream") (eq .chezmoi.username "niri-haku") -}}
 {{ include ".upstream/fastfetch/config.jsonc" }}
 {{- else -}}
 {
