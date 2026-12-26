@@ -25,6 +25,8 @@ endif
 	@set -euo pipefail; \
 	if [ "$(DRY_RUN)" = "1" ]; then \
 		printf "  ▶ [dry-run] $(JQ) -e schema & duplicate check on $(PACKAGES_FILE)\n"; \
+	elif [ ! -f "$(PACKAGES_FILE)" ]; then \
+		printf "$(YELLOW)  ℹ $(PACKAGES_FILE) migró a haku-os/haku (dotfiles/.chezmoidata/packages.json)$(NC)\n"; \
 	else \
 		$(JQ) -e '.packages | (.official | type == "array") and (.personal | type == "array") and (.aur | type == "array")' "$(PACKAGES_FILE)" > /dev/null; \
 		DUPES=$$($(JQ) -r '[.packages.official[], .packages.personal[], .packages.aur[]] | group_by(.) | map(select(length > 1) | .[0]) | .[]' "$(PACKAGES_FILE)"); \

@@ -71,14 +71,18 @@ else
 fi
 
 # --- Orden y paquetes declarados -----------------------------------------------
-check "packages.json declara kaku-board en personal" \
-  jq -e '.packages.personal | index("kaku-board") != null' "$PACKAGES_JSON" >/dev/null
-check "packages.json declara openboard en personal" \
-  jq -e '.packages.personal | index("openboard") != null' "$PACKAGES_JSON" >/dev/null
-check "packages.json declara ravn-git-bare-clone en personal" \
-  jq -e '.packages.personal | index("ravn-git-bare-clone") != null' "$PACKAGES_JSON" >/dev/null
-check "packages.json declara sqlite en official" \
-  jq -e '.packages.official | index("sqlite") != null' "$PACKAGES_JSON" >/dev/null
+if [[ -f "$PACKAGES_JSON" ]]; then
+  check "packages.json declara kaku-board en personal" \
+    jq -e '.packages.personal | index("kaku-board") != null' "$PACKAGES_JSON" >/dev/null
+  check "packages.json declara openboard en personal" \
+    jq -e '.packages.personal | index("openboard") != null' "$PACKAGES_JSON" >/dev/null
+  check "packages.json declara ravn-git-bare-clone en personal" \
+    jq -e '.packages.personal | index("ravn-git-bare-clone") != null' "$PACKAGES_JSON" >/dev/null
+  check "packages.json declara sqlite en official" \
+    jq -e '.packages.official | index("sqlite") != null' "$PACKAGES_JSON" >/dev/null
+else
+  printf '  [SKIP] packages.json migrado a haku\n'
+fi
 
 # --- Matriz de perfiles y usuarios ---------------------------------------------
 dump_scripts() {

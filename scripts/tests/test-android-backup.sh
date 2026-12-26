@@ -23,11 +23,15 @@ done
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-check "packages.json es JSON válido" jq empty "$PACKAGES_JSON"
-for pkg in acl android-tools android-udev openssh rsync tailscale; do
-  check "packages.json incluye $pkg en official" \
-    jq -e --arg p "$pkg" '.packages.official | index($p) != null' "$PACKAGES_JSON"
-done
+if [[ -f "$PACKAGES_JSON" ]]; then
+  check "packages.json es JSON válido" jq empty "$PACKAGES_JSON"
+  for pkg in acl android-tools android-udev openssh rsync tailscale; do
+    check "packages.json incluye $pkg en official" \
+      jq -e --arg p "$pkg" '.packages.official | index($p) != null' "$PACKAGES_JSON"
+  done
+else
+  printf '  [SKIP] packages.json migrado a haku\n'
+fi
 
 check "hook tailscaled existe y es ejecutable" [ -x "$TAILSCALE_HOOK" ]
 check "hook tailscaled no es run_onchange" [ -z "$(basename "$TAILSCALE_HOOK" | grep -F onchange || true)" ]

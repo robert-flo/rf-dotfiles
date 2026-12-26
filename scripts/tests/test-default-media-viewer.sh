@@ -64,12 +64,16 @@ check "config.json fija moveDirectory" \
   grep -Fq '"/z/wallpaper-collection"' "$CONFIG"
 check "config.json fija favoriteDirectory" \
   grep -Fq '"/z/wallpaper-collection/favorites"' "$CONFIG"
-check "packages.json declara rf-omaview" \
-  grep -Fq '"rf-omaview"' "$PACKAGES"
-check "packages.json ya no declara omarchy/omaview" \
-  [ -z "$(grep -F '"omarchy/omaview"' "$PACKAGES" || true)" ]
-check "packages.json conserva imv para quicklook" \
-  grep -Fq '"imv"' "$PACKAGES"
+if [[ -f "$PACKAGES" ]]; then
+  check "packages.json declara rf-omaview" \
+    grep -Fq '"rf-omaview"' "$PACKAGES"
+  check "packages.json ya no declara omarchy/omaview" \
+    [ -z "$(grep -F '"omarchy/omaview"' "$PACKAGES" || true)" ]
+  check "packages.json conserva imv para quicklook" \
+    grep -Fq '"imv"' "$PACKAGES"
+else
+  printf '  [SKIP] packages.json migrado a haku\n'
+fi
 check "rf-stack-update actualiza rf-omaview" \
   grep -Fq 'upgrade_pkg rf-omaview' "$STACK_UPDATE"
 check "AGENTS.md documenta rf-omaview" grep -Fq 'rf-omaview' "$AGENTS_DOC"
