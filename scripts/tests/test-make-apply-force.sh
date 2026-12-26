@@ -288,7 +288,7 @@ assert_not_contains "$(cat "$CHEZMOI_LOG")" "full=1" "safe no marca apply comple
 assert_not_contains "$(cat "$CHEZMOI_LOG")" "state delete" "safe no borra el estado de scripts"
 
 # --- scripts: fallan sin sudo con RF_APPLY_FULL=1 y siguen tolerantes sin él ---
-for tmpl in run_onchange_before_01-install-packages.sh.tmpl run_onchange_after_02-install-system-tools.sh.tmpl; do
+for tmpl in run_onchange_after_02-install-system-tools.sh.tmpl; do
   if [[ -z "$REAL_CHEZMOI" ]]; then
     printf '  [SKIP] sin chezmoi real para renderizar %s\n' "$tmpl"
     continue
@@ -308,7 +308,7 @@ for tmpl in run_onchange_before_01-install-packages.sh.tmpl run_onchange_after_0
   assert_eq "0" "$code" "$tmpl sigue tolerante si chezmoi corre directo"
   assert_contains "$out" "Omitiendo" "$tmpl conserva el aviso de omitir"
 done
-for tmpl in run_onchange_before_01-install-packages.sh.tmpl run_onchange_after_02-install-system-tools.sh.tmpl run_onchange_after_install-spicetify.sh.tmpl; do
+for tmpl in run_onchange_after_02-install-system-tools.sh.tmpl run_onchange_after_install-spicetify.sh.tmpl; do
   assert_contains "$(cat "$REPO_ROOT/$tmpl")" 'RF_APPLY_FULL' "$tmpl distingue el apply completo"
 done
 

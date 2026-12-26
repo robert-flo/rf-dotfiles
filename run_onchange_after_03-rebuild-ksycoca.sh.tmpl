@@ -13,7 +13,6 @@
 # Un caché creado antes de instalar el menú no lo incluye y «Abrir con → Otra aplicación» de
 # Dolphin quedaría vacío; un perfil sin caché previo lo construye bien por su cuenta.
 # xdg-menu hash: {{ include "dot_config/environment.d/40-xdg-menu.conf" | sha256sum }}
-# packages.json hash: {{ include ".chezmoidata/packages.json" | sha256sum }}
 set -euo pipefail
 
 if ! command -v kbuildsycoca6 >/dev/null 2>&1; then

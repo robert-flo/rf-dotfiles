@@ -34,8 +34,7 @@ endif
 		if [ -f "$(PACKAGES_FILE)" ]; then \
 			printf "$(GREEN)  ✓ manifest:$(NC) $(PACKAGES_FILE)\n"; \
 		else \
-			printf "$(RED)  ✗ missing manifest:$(NC) $(PACKAGES_FILE)\n"; \
-			ERRORS=1; \
+			printf "$(YELLOW)  ℹ manifest:$(NC) migrado a haku-os/haku (dotfiles/.chezmoidata/packages.json)\n"; \
 		fi; \
 		while IFS= read -r sym_path; do \
 			sym=$${sym_path#"$(CURDIR)/"}; \

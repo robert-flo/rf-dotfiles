@@ -12,7 +12,6 @@ DAILY_SH := $(RF_ROOT)/scripts/rf-make-daily.sh
 .PHONY: help-daily morning lose pull safe root
 
 ROOT_SCRIPTS := \
-	run_onchange_before_01-install-packages.sh.tmpl \
 	run_onchange_after_02-install-system-tools.sh.tmpl
 
 help-daily: ## Show daily chezmoi targets

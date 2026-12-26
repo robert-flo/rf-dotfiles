@@ -29,13 +29,17 @@ for tool in chezmoi jq; do command -v "$tool" > /dev/null || { echo "falta $tool
 # shellcheck disable=SC2016
 in_manifest() { jq -e --arg p "$1" '.packages.official | index($p) != null' "$MANIFEST" > /dev/null; }
 PKGS=(archlinux-xdg-menu breeze-icons dolphin ffmpegthumbs kde-cli-tools kdegraphics-thumbnailers)
-for pkg in "${PKGS[@]}"; do
-  check "$pkg está en packages.json (official)" in_manifest "$pkg"
-  # create_dolphinrc se excluye: ffmpegthumbs/gsthumbnail aparecen allí como nombres de plugin de miniaturas, no como paquetes.
-  others="$(cd "$REPO_ROOT" && grep -rIl -w --exclude-dir=.git --exclude=.git --exclude-dir=tests --exclude=packages.json --exclude=AGENTS.md --exclude=40-xdg-menu.conf --exclude=create_dolphinrc --exclude=run_onchange_after_03-rebuild-ksycoca.sh.tmpl -- "$pkg" . || true)"
-  check "ningún otro archivo lista $pkg" [ -z "$others" ]
-done
-check "packages.json no repite paquetes" [ "$(jq -r '.packages | to_entries[] | .value[]' "$MANIFEST" | sort | uniq -d | wc -l)" -eq 0 ]
+if [[ -f "$MANIFEST" ]]; then
+  for pkg in "${PKGS[@]}"; do
+    check "$pkg está en packages.json (official)" in_manifest "$pkg"
+    # create_dolphinrc se excluye: ffmpegthumbs/gsthumbnail aparecen allí como nombres de plugin de miniaturas, no como paquetes.
+    others="$(cd "$REPO_ROOT" && grep -rIl -w --exclude-dir=.git --exclude=.git --exclude-dir=tests --exclude=packages.json --exclude=AGENTS.md --exclude=40-xdg-menu.conf --exclude=create_dolphinrc --exclude=run_onchange_after_03-rebuild-ksycoca.sh.tmpl -- "$pkg" . || true)"
+    check "ningún otro archivo lista $pkg" [ -z "$others" ]
+  done
+  check "packages.json no repite paquetes" [ "$(jq -r '.packages | to_entries[] | .value[]' "$MANIFEST" | sort | uniq -d | wc -l)" -eq 0 ]
+else
+  printf '  [SKIP] packages.json migrado a haku\n'
+fi
 
 # --- Prefijo del menú: solo perfil clavis --------------------------------------
 check "40-xdg-menu.conf fija XDG_MENU_PREFIX=arch-" grep -qx 'XDG_MENU_PREFIX=arch-' "$ENV_FILE"

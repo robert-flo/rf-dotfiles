@@ -43,8 +43,12 @@ render_config() {
 
 check "existe .personal/niri/config.kdl" test -f "$CONFIG"
 check "sin rutas /home/<user> hardcodeadas" [ -z "$(grep -F '/home/' "$CONFIG" || true)" ]
-check "gtk3 declarado en packages.json official (gtk-launch)" \
-  jq -e '.packages.official | index("gtk3") != null' "$PACKAGES_JSON"
+if [[ -f "$PACKAGES_JSON" ]]; then
+  check "gtk3 declarado en packages.json official (gtk-launch)" \
+    jq -e '.packages.official | index("gtk3") != null' "$PACKAGES_JSON"
+else
+  printf '  [SKIP] packages.json migrado a haku\n'
+fi
 check "spawn de Pine GUI con gtk-launch pine-desktop" grep -Fq "$PINE_SPAWN" "$CONFIG"
 check "spawn de X Bookmarks con gtk-launch" grep -Fq "$BOOKMARKS_SPAWN" "$CONFIG"
 check_absent "no usa el .desktop TUI pine.desktop" '"pine.desktop"' "$CONFIG"

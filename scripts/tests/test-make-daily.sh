@@ -412,7 +412,6 @@ assert_contains "$(cat "$CHEZMOI_LOG")" "-S $tmp/prod" "safe usa la copia de pro
 assert_not_contains "$(cat "$CHEZMOI_LOG")" "-S $tmp/invoker" "safe no aplica desde el directorio invocador"
 
 # --- root ---
-packages_tmpl="run_onchange_before_01-install-packages.sh.tmpl"
 tools_tmpl="run_onchange_after_02-install-system-tools.sh.tmpl"
 write_fake_sudo "$tmp/bin" 1
 : > "$CHEZMOI_LOG"
@@ -431,7 +430,6 @@ write_fake_sudo "$tmp/bin" 0
 : > "$CHEZMOI_LOG"
 : > "$CHEZMOI_ACTIONS"
 out="$(DRY_RUN=1 run_make "$tmp/invoker" root)"
-assert_contains "$out" "$packages_tmpl" "DRY_RUN root imprime el script de paquetes"
 assert_contains "$out" "$tools_tmpl" "DRY_RUN root imprime el script de herramientas"
 assert_not_contains "$(cat "$CHEZMOI_LOG")" "execute-template" "DRY_RUN root no ejecuta los scripts"
 assert_not_contains "$(cat "$CHEZMOI_ACTIONS")" "apply" "DRY_RUN root no aplica el home"
@@ -441,7 +439,6 @@ assert_not_contains "$(cat "$CHEZMOI_ACTIONS")" "apply" "DRY_RUN root no aplica 
 run_make "$tmp/invoker" root >/dev/null
 root_log="$(cat "$CHEZMOI_LOG")"
 assert_contains "$root_log" "execute-template" "root dispara execute-template"
-assert_contains "$root_log" "$tmp/prod/$packages_tmpl" "root dispara el script de paquetes de la copia de producción"
 assert_contains "$root_log" "$tmp/prod/$tools_tmpl" "root dispara el script de herramientas y el hook"
 assert_not_contains "$(cat "$CHEZMOI_ACTIONS")" "apply" "root no aplica el árbol del home"
 
